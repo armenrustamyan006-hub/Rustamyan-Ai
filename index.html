@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14101f">
+<title>RUSTAMYAN AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a18;--tx:#f5f0ff;--mut:#a89fc4;--ac:#ff6b8a;--ac2:#5ee7df;--sf:rgba(255,255,255,.07);--sf2:rgba(255,255,255,.13);--gb:rgba(255,255,255,.16);--r:20px}
+:root[data-theme=light]{--bg:#f1ebfb;--tx:#1d1530;--mut:#6d6488;--sf:rgba(255,255,255,.62);--sf2:rgba(120,90,200,.14);--gb:rgba(255,255,255,.95)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg)}
+body{height:100%;background:transparent;color:var(--tx);font:400 var(--fs,16px)/1.5 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blobs i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.5;animation:fl 20s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:var(--ac);top:-20vmax;left:-15vmax}
+.blobs i:nth-child(2){background:var(--ac2);bottom:-25vmax;right:-20vmax;animation-delay:-7s}
+.blobs i:nth-child(3){background:#7a4dff;top:30%;left:35%;width:40vmax;height:40vmax;animation-delay:-12s}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.2)}}
+header{padding:16px 20px 8px;display:flex;align-items:center;gap:10px}
+.logo{font:600 20px Unbounded,system-ui,sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200% 0}}
+#st{font-size:12px;color:var(--mut);margin-left:auto}
+main{flex:1;overflow:auto;padding:6px 16px 16px}
+section{display:none;max-width:680px;margin:0 auto}
+section.on{display:block;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.98);filter:blur(8px)}}
+.gl,.card,.bub.a,textarea,input,select,.chip,nav,.ic{background:var(--sf);border:1px solid var(--gb);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+nav{display:flex;margin:0 14px calc(10px + env(safe-area-inset-bottom,0));padding:6px;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:600 11px Manrope,sans-serif;padding:8px 0;border-radius:22px;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+nav button b{display:block;font-size:21px;font-weight:400;transition:transform .35s}
+nav button.on{color:var(--tx);background:linear-gradient(135deg,rgba(255,107,138,.35),rgba(94,231,223,.25));box-shadow:0 0 22px -4px var(--ac)}
+nav button.on b{transform:translateY(-2px) scale(1.15)}
+.bub{padding:11px 15px;border-radius:var(--r);margin:9px 0;max-width:88%;white-space:pre-wrap;word-wrap:break-word;animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(10px)}}
+.bub img{max-width:100%;max-height:260px;border-radius:14px;display:block;margin-bottom:8px}
+.u{background:linear-gradient(135deg,var(--ac),#b24bf0);color:#fff;margin-left:auto;border-bottom-right-radius:6px;box-shadow:0 8px 24px -8px var(--ac)}
+.a{border-bottom-left-radius:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;color:var(--tx);border-radius:99px;padding:8px 14px;font:600 13px Manrope,sans-serif;transition:transform .15s}
+.chip:active{transform:scale(.93)}.chip.live{background:var(--ac);color:#fff;animation:pulse 1.4s infinite}
+.row{display:flex;gap:8px;align-items:flex-end}
+.comp{position:sticky;bottom:0;padding:8px 0}
+textarea,input,select{width:100%;color:var(--tx);border-radius:16px;padding:12px 14px;font:inherit;outline:none;transition:border-color .25s,box-shadow .25s}
+option{color:#222}
+textarea:focus,input:focus,select:focus{border-color:var(--ac2);box-shadow:0 0 0 4px rgba(94,231,223,.15)}
+textarea{resize:none}
+.btn{background:linear-gradient(135deg,var(--ac),#b24bf0);color:#fff;border:0;border-radius:16px;padding:12px 18px;font:700 15px Manrope,sans-serif;flex:none;box-shadow:0 8px 22px -6px var(--ac);transition:transform .15s,box-shadow .25s}
+.btn:active{transform:scale(.94)}
+.btn.alt{background:var(--sf2);color:var(--tx);box-shadow:none;border:1px solid var(--gb)}
+.btn:disabled{opacity:.5}
+.ic{width:46px;height:46px;border-radius:50%;flex:none;color:var(--tx);font-size:20px;transition:transform .15s}
+.ic:active{transform:scale(.9)}.ic.live{background:var(--ac);border-color:transparent;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,138,.6)}100%{box-shadow:0 0 0 18px rgba(255,107,138,0)}}
+#pv{position:relative;display:inline-block;margin:6px 0 0;animation:pop .3s}
+#pv img{height:70px;border-radius:14px;display:block}
+#pvx{position:absolute;top:-8px;right:-8px;width:26px;height:26px;font-size:12px}
+h2{font:600 18px Unbounded,sans-serif;margin:10px 0 12px}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.card{border-radius:var(--r);padding:14px;margin:14px 0}
+img.res{width:100%;border-radius:var(--r);margin-top:12px;display:block;animation:in .6s}
+.msg{color:var(--mut);font-size:14px;margin:10px 0}
+.err{color:#ff8a8a}
+input[type=range]{padding:0;accent-color:var(--ac)}
+input[type=color]{height:44px;padding:4px}
+.bar{height:56px;display:flex;align-items:flex-end;gap:3px;margin:12px 0}
+.bar i{flex:1;background:linear-gradient(var(--ac2),var(--ac));border-radius:3px;min-height:4px;animation:pop .5s backwards}
+.rowb{display:flex;gap:8px;margin-top:12px}
+.rowb .btn{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<header><div class="logo">RUSTAMYAN AI</div><div id="st"></div></header>
+<main>
+<section id="chat" class="on">
+  <div class="chips" id="chips"><button class="chip" id="vm">🎧 Голосовой режим</button></div>
+  <div id="log"></div>
+  <div id="pv" hidden><img id="pvi" alt=""><button class="ic" id="pvx">✕</button></div>
+  <div class="row comp">
+    <button class="ic" id="att">📎</button><input type="file" id="file" accept="image/*" hidden>
+    <textarea id="inp" rows="1" placeholder="Напиши или скажи…"></textarea>
+    <button class="ic" id="mic">🎤</button>
+    <button class="btn" id="send">➤</button>
+  </div>
+</section>
+
+<section id="img">
+  <h2>Картинка</h2>
+  <label>Что нарисовать</label>
+  <textarea id="ip" rows="3" placeholder="Кот-космонавт на Луне, неоновый свет"></textarea>
+  <label>Стиль</label>
+  <select id="is"></select>
+  <div class="rowb"><button class="btn" id="ig">Создать</button></div>
+  <div class="msg" id="im"></div>
+  <div id="io"></div>
+</section>
+
+<section id="mus">
+  <h2>Музыка</h2>
+  <label>Какая музыка</label>
+  <textarea id="mp" rows="3" placeholder="Бодрая электронная мелодия для игры"></textarea>
+  <label>Длительность: <span id="mdv"></span> сек</label>
+  <input type="range" id="md" min="5" max="30" step="1">
+  <div class="rowb"><button class="btn" id="mg">Сочинить</button></div>
+  <div class="msg" id="mm"></div>
+  <div class="bar" id="mb" hidden></div>
+  <div class="rowb" id="mc" hidden><button class="btn alt" id="mpl">Играть</button><button class="btn alt" id="mdl">Скачать WAV</button></div>
+</section>
+
+<section id="set">
+  <h2>Настройки</h2>
+  <div class="card">
+    <label style="margin-top:0">Ключ Google AI (бесплатно в aistudio.google.com/apikey)</label>
+    <input id="s_key" type="password" placeholder="AIza…" autocomplete="off">
+  </div>
+  <div class="card">
+    <label style="margin-top:0">Модель для чата</label>
+    <select id="s_model"><option>gemini-2.5-flash</option><option>gemini-2.5-flash-lite</option><option>gemini-2.5-pro</option></select>
+    <label>Модель для картинок</label>
+    <input id="s_imodel">
+    <label>Креативность: <span id="v_temp"></span></label>
+    <input type="range" id="s_temp" min="0" max="2" step="0.1">
+    <label>Макс. длина ответа: <span id="v_max"></span></label>
+    <input type="range" id="s_max" min="256" max="8192" step="256">
+  </div>
+  <div class="card">
+    <label style="margin-top:0">Характер ИИ</label>
+    <select id="s_persona"></select>
+    <label>Свой системный промпт</label>
+    <textarea id="s_sys" rows="3" placeholder="Например: отвечай как пират"></textarea>
+    <label>Язык ответов</label>
+    <select id="s_lang"><option>Русский</option><option>English</option><option>Қазақша</option><option>Українська</option><option>Հայերեն</option><option>Türkçe</option></select>
+    <label>Длина ответов</label>
+    <select id="s_len"><option value="">Обычная</option><option value="Отвечай очень кратко.">Короткая</option><option value="Отвечай подробно, с примерами.">Подробная</option></select>
+  </div>
+  <div class="card">
+    <label style="margin-top:0">Тема</label>
+    <select id="s_theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select>
+    <label>Цвет акцента</label>
+    <input type="color" id="s_ac">
+    <label>Размер текста: <span id="v_fs"></span> px</label>
+    <input type="range" id="s_fs" min="13" max="22" step="1">
+    <label>Стиль картинок по умолчанию</label>
+    <select id="s_istyle"></select>
+    <label>Длительность музыки по умолчанию: <span id="v_dur"></span> сек</label>
+    <input type="range" id="s_dur" min="5" max="30" step="1">
+    <label>Звучание музыки</label>
+    <select id="s_wave"><option value="">Выбирает ИИ</option><option value="sine">Мягкое</option><option value="triangle">Флейта</option><option value="square">8-бит</option><option value="sawtooth">Синтезатор</option></select>
+  </div>
+  <div class="card">
+    <label style="margin-top:0">Озвучивать ответы</label>
+    <select id="s_speak"><option value="0">Выключено</option><option value="1">Включено</option></select>
+    <label>Скорость речи: <span id="v_rate"></span></label>
+    <input type="range" id="s_rate" min="0.6" max="1.6" step="0.1">
+  </div>
+  <div class="rowb"><button class="btn alt" id="exp">Скопировать чат</button><button class="btn alt" id="clr">Очистить чат</button></div>
+  <div class="msg" id="sm"></div>
+</section>
+</main>
+<nav id="nav">
+  <button data-t="chat" class="on"><b>💬</b>Чат</button>
+  <button data-t="img"><b>🎨</b>Картинка</button>
+  <button data-t="mus"><b>🎵</b>Музыка</button>
+  <button data-t="set"><b>⚙️</b>Настройки</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const PERSONAS={"Помощник":"Ты дружелюбный и умный ИИ-помощник по имени RUSTAMYAN AI.","Учитель":"Ты терпеливый учитель: объясняй просто, шаг за шагом.","Программист":"Ты опытный программист: давай рабочий код и краткие пояснения.","Переводчик":"Ты переводчик: переводи точно, сохраняя тон.","Шутник":"Ты остроумный собеседник: отвечай с юмором, но по делу.","Коуч":"Ты мотивирующий коуч: поддерживай и давай конкретные шаги."};
+const STYLES={"Без стиля":"","Реализм":"photorealistic, detailed","Аниме":"anime style, vibrant","Мультфильм":"3D cartoon style","Киберпанк":"cyberpunk, neon lights","Масло":"oil painting","Пиксель-арт":"pixel art","Минимализм":"minimal flat vector illustration"};
+const DEF={key:"",model:"gemini-2.5-flash",imodel:"gemini-2.5-flash-image",temp:1,max:2048,persona:"Помощник",sys:"",lang:"Русский",len:"",theme:"dark",ac:"#ff6b8a",fs:16,istyle:"Без стиля",dur:15,wave:"",speak:"0",rate:1};
+let S={...DEF},hist=[];
+try{Object.assign(S,JSON.parse(localStorage.getItem("rai_s")||"{}"));hist=JSON.parse(localStorage.getItem("rai_h")||"[]")}catch(e){}
+const saveS=()=>{try{localStorage.setItem("rai_s",JSON.stringify(S))}catch(e){}};
+const saveH=()=>{try{localStorage.setItem("rai_h",JSON.stringify(hist.slice(-40).map(m=>({role:m.role,parts:m.parts.filter(p=>p.text)}))))}catch(e){}};
+
+function applyLook(){const r=document.documentElement;r.dataset.theme=S.theme;r.style.setProperty("--ac",S.ac);r.style.setProperty("--fs",S.fs+"px")}
+function fill(sel,obj){sel.innerHTML="";Object.keys(obj).forEach(k=>{const o=document.createElement("option");o.textContent=k;sel.appendChild(o)})}
+fill($("s_persona"),PERSONAS);fill($("s_istyle"),STYLES);fill($("is"),STYLES);
+const bind=[["key"],["model"],["imodel"],["temp","v_temp",1],["max","v_max",1],["persona"],["sys"],["lang"],["len"],["theme"],["ac"],["fs","v_fs",1],["istyle"],["dur","v_dur",1],["wave"],["speak"],["rate","v_rate",1]];
+bind.forEach(([k,v,num])=>{const el=$("s_"+k);el.value=S[k];if(v)$(v).textContent=S[k];
+  el.addEventListener("input",()=>{S[k]=num?+el.value:el.value;if(v)$(v).textContent=el.value;saveS();applyLook();if(k==="istyle")$("is").value=S.istyle;if(k==="dur"){$("md").value=S.dur;$("mdv").textContent=S.dur}})});
+$("is").value=S.istyle;$("md").value=S.dur;$("mdv").textContent=S.dur;
+$("md").oninput=e=>$("mdv").textContent=e.target.value;
+applyLook();
+
+$("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");$(b.dataset.t).classList.add("on")};
+
+async function gen(model,body){
+  if(!S.key)throw new Error("Добавь ключ Google AI в настройках.");
+  let r;try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":S.key},body:JSON.stringify(body)})}
+  catch(e){throw new Error("Нет связи с Google. Проверь интернет.")}
+  const j=await r.json();
+  if(!r.ok)throw new Error((j.error&&j.error.message)||"Ошибка "+r.status);
+  const c=j.candidates&&j.candidates[0];
+  if(!c||!c.content)throw new Error("Пустой ответ. Попробуй изменить запрос.");
+  return c.content.parts||[];
+}
+const sysText=()=>[PERSONAS[S.persona],S.sys,"Отвечай на языке: "+S.lang+".",S.len].filter(Boolean).join(" ");
+
+/* Чат */
+const TOOLS={"🌐 Перевод":"Переведи на английский: ","📝 Кратко":"Кратко перескажи: ","✏️ Исправь":"Исправь ошибки в тексте: ","💡 Идеи":"Придумай 10 идей: ","👶 Проще":"Объясни простыми словами: ","💻 Код":"Напиши код: ","📧 Письмо":"Напиши вежливое письмо: "};
+Object.keys(TOOLS).forEach(k=>{const b=document.createElement("button");b.className="chip";b.textContent=k;b.onclick=()=>{$("inp").value=TOOLS[k];$("inp").focus()};$("chips").appendChild(b)});
+let pend=null;
+function bub(role,t,im){const d=document.createElement("div");d.className="bub "+(role==="user"?"u":"a");if(im){const i=document.createElement("img");i.src=im;d.appendChild(i)}const x=document.createElement("span");x.textContent=t;d.appendChild(x);$("log").appendChild(d);d.scrollIntoView({block:"end"});return d}
+hist.forEach(m=>bub(m.role,m.parts[0].text));
+if(!hist.length)bub("model","Привет! Я RUSTAMYAN AI. Пиши, говори 🎤 или отправь фото 📎, например с задачей.");
+const ph=document.createElement("button");ph.className="chip";ph.textContent="📷 Фото";ph.onclick=()=>$("file").click();$("chips").appendChild(ph);
+function loadImg(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.85))};im.src=r.result};r.readAsDataURL(f)})}
+$("att").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;pend=await loadImg(f);$("pvi").src=pend;$("pv").hidden=false;e.target.value="";$("inp").focus()};
+$("pvx").onclick=()=>{pend=null;$("pv").hidden=true};
+async function send(v){
+  let t=typeof v==="string"?v:$("inp").value.trim();
+  if(!t&&!pend)return;
+  if(!t)t="Реши задачу на фото и объясни решение по шагам.";
+  const im=pend;pend=null;$("pv").hidden=true;$("inp").value="";
+  bub("user",t,im);
+  const parts=[{text:t}];if(im)parts.push({inlineData:{mimeType:"image/jpeg",data:im.split(",")[1]}});
+  hist.push({role:"user",parts});
+  const w=bub("model","…");$("send").disabled=true;
+  try{
+    const c=hist.slice(-20).map((m,i,a)=>i<a.length-1?{role:m.role,parts:m.parts.filter(p=>p.text)}:m);
+    const p=await gen(S.model,{systemInstruction:{parts:[{text:sysText()}]},contents:c,generationConfig:{temperature:S.temp,maxOutputTokens:S.max}});
+    const a=p.map(x=>x.text||"").join("");w.lastChild.textContent=a;hist.push({role:"model",parts:[{text:a}]});saveH();speak(a);
+  }catch(e){w.lastChild.textContent=e.message;w.classList.add("err");hist.pop();if(voiceMode){voiceMode=false;sync()}}
+  $("send").disabled=false;
+}
+$("send").onclick=()=>send();
+
+/* Голос */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const LC={"Русский":"ru-RU","English":"en-US","Қазақша":"kk-KZ","Українська":"uk-UA","Հայերեն":"hy-AM","Türkçe":"tr-TR"};
+let rec=null,voiceMode=false,listening=false;
+function sync(){$("mic").classList.toggle("live",listening);$("vm").classList.toggle("live",voiceMode)}
+function listen(){
+  if(!SRC){bub("model","Голосовой ввод не поддерживается здесь. Открой приложение в Chrome.");voiceMode=false;sync();return}
+  try{speechSynthesis.cancel()}catch(e){}
+  rec=new SRC();rec.lang=LC[S.lang]||"ru-RU";rec.interimResults=true;
+  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;$("inp").value=t;if(e.results[e.results.length-1].isFinal)send()};
+  rec.onend=()=>{listening=false;sync()};
+  rec.onerror=()=>{listening=false;voiceMode=false;sync()};
+  rec.start();listening=true;sync();
+}
+function speak(t){
+  if(!(voiceMode||S.speak==="1")||!window.speechSynthesis){if(voiceMode)listen();return}
+  const u=new SpeechSynthesisUtterance(t.replace(/[*#`_>~]/g,""));u.lang=LC[S.lang]||"ru-RU";u.rate=S.rate;
+  u.onend=()=>{if(voiceMode)listen()};speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+$("mic").onclick=()=>{if(listening&&rec)rec.stop();else listen()};
+$("vm").onclick=()=>{voiceMode=!voiceMode;if(voiceMode)listen();else{try{rec&&rec.stop();speechSynthesis.cancel()}catch(e){}}sync()};
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>700){e.preventDefault();send()}});
+
+/* Картинки */
+$("ig").onclick=async()=>{
+  const t=$("ip").value.trim();if(!t){$("im").textContent="Опиши, что нарисовать.";return}
+  $("ig").disabled=true;$("im").className="msg";$("im").textContent="Рисую…";$("io").innerHTML="";
+  try{
+    const st=STYLES[$("is").value];
+    const p=await gen(S.imodel,{contents:[{role:"user",parts:[{text:t+(st?". Style: "+st:"")}]}],generationConfig:{responseModalities:["TEXT","IMAGE"]}});
+    const im=p.find(x=>x.inlineData||x.inline_data);if(!im)throw new Error("Модель не вернула картинку: "+(p.map(x=>x.text||"").join(" ")||"попробуй другой запрос")+" Если ошибка повторяется, для моделей картинок может понадобиться платный план Google.");
+    const d=im.inlineData||im.inline_data,src="data:"+(d.mimeType||d.mime_type)+";base64,"+d.data;
+    $("io").innerHTML='<img class="res" src="'+src+'"><div class="rowb"><a class="btn alt" style="text-align:center;text-decoration:none" download="rustamyan-ai.png" href="'+src+'">Скачать</a></div>';
+    $("im").textContent="";
+  }catch(e){$("im").textContent=e.message;$("im").className="msg err"}
+  $("ig").disabled=false;
+};
+
+/* Музыка: ИИ пишет ноты, телефон играет */
+let buf=null,ctx=null,src=null;
+const SR=22050;
+async function renderTrack(j,dur){
+  const oc=new OfflineAudioContext(1,SR*dur,SR),spb=60/Math.min(220,Math.max(50,j.tempo||110));
+  (j.tracks||[]).slice(0,4).forEach(tr=>{
+    const wave=S.wave||(["sine","triangle","square","sawtooth"].includes(tr.wave)?tr.wave:"triangle");
+    (tr.notes||[]).slice(0,400).forEach(n=>{
+      const t0=n[1]*spb,d=Math.max(.08,n[2]*spb);if(t0>=dur)return;
+      const o=oc.createOscillator(),g=oc.createGain();
+      o.type=wave;o.frequency.value=440*Math.pow(2,(n[0]-69)/12);
+      const v=.12*(n[3]||.8),e=Math.min(t0+d,dur);
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.001,e);
+      o.connect(g).connect(oc.destination);o.start(t0);o.stop(e+.05);
+    });
+  });
+  return oc.startRendering();
+}
+function wav(b){const d=b.getChannelData(0),n=d.length,a=new DataView(new ArrayBuffer(44+n*2));
+  const w=(o,s)=>[...s].forEach((c,i)=>a.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");a.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");a.setUint32(16,16,true);a.setUint16(20,1,true);a.setUint16(22,1,true);a.setUint32(24,SR,true);a.setUint32(28,SR*2,true);a.setUint16(32,2,true);a.setUint16(34,16,true);w(36,"data");a.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)a.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return new Blob([a],{type:"audio/wav"})}
+function stop(){if(src){try{src.stop()}catch(e){}src=null}$("mpl").textContent="Играть"}
+$("mg").onclick=async()=>{
+  const t=$("mp").value.trim();if(!t){$("mm").textContent="Опиши, какую музыку хочешь.";return}
+  const dur=+$("md").value;stop();$("mg").disabled=true;$("mm").className="msg";$("mm").textContent="Сочиняю…";
+  try{
+    const prompt='Сочини короткую мелодию: "'+t+'". Длительность около '+dur+' секунд. Верни ТОЛЬКО JSON вида {"tempo":110,"tracks":[{"wave":"triangle","notes":[[60,0,1,0.8]]}]}. Нота: [midi 36-96, старт в долях, длина в долях, громкость 0-1]. 2-3 дорожки: мелодия, бас, аккорды. Мелодия должна звучать красиво и укладываться в длительность.';
+    const p=await gen(S.model,{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:1,maxOutputTokens:8192,responseMimeType:"application/json"}});
+    const j=JSON.parse(p.map(x=>x.text||"").join("").replace(/```json|```/g,"").trim());
+    buf=await renderTrack(j,dur);
+    const bar=$("mb");bar.innerHTML="";bar.hidden=false;
+    const d=buf.getChannelData(0),step=Math.floor(d.length/36);
+    for(let i=0;i<36;i++){let m=0;for(let k=0;k<step;k+=40)m=Math.max(m,Math.abs(d[i*step+k]));const x=document.createElement("i");x.style.height=Math.max(6,m*400)+"%";bar.appendChild(x)}
+    $("mc").hidden=false;$("mm").textContent="Готово!";
+  }catch(e){$("mm").textContent="Не вышло: "+e.message;$("mm").className="msg err"}
+  $("mg").disabled=false;
+};
+$("mpl").onclick=()=>{if(!buf)return;if(src){stop();return}
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.onended=()=>{src=null;$("mpl").textContent="Играть"};src.start();$("mpl").textContent="Стоп"};
+$("mdl").onclick=()=>{if(!buf)return;const a=document.createElement("a");a.href=URL.createObjectURL(wav(buf));a.download="rustamyan-ai.wav";a.click()};
+
+/* Прочее */
+$("exp").onclick=async()=>{try{await navigator.clipboard.writeText(hist.map(m=>(m.role==="user"?"Я: ":"ИИ: ")+m.parts[0].text).join("\n\n"));$("sm").textContent="Чат скопирован."}catch(e){$("sm").textContent="Не удалось скопировать."}};
+$("clr").onclick=()=>{hist=[];saveH();$("log").innerHTML="";bub("model","Чат очищен. О чём поговорим?");$("sm").textContent="Чат очищен."};
+$("st").textContent="Google Gemini";
+</script>
+</body>
+</html>
